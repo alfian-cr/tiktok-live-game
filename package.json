@@ -1,0 +1,25 @@
+{
+  "name": "tiktok-live-interactive-game",
+  "version": "1.0.0",
+  "description": "Game interaktif TikTok LIVE berbasis Node.js, tiktok-live-connector, WebSocket (ws), HTML, CSS, dan JavaScript murni untuk Android Termux.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "tiktok",
+    "tiktok-live",
+    "websocket",
+    "game",
+    "termux",
+    "android",
+    "tts"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.23.4"
+  }
+}

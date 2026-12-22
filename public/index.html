@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090d1a">
+  <title>Arena Komentar LIVE — TikTok Interactive Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER & INDIKATOR KONEKSI -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">LIVE</span>
+        <h1>Arena Komentar</h1>
+      </div>
+      <div class="status-group" aria-label="Status Koneksi">
+        <div id="ws-indicator" class="status-pill status-connecting" role="status" aria-live="polite">
+          <span class="dot"></span>
+          <span id="ws-status-text">WS: Menghubungkan</span>
+        </div>
+        <div id="tiktok-indicator" class="status-pill status-disconnected" role="status" aria-live="polite">
+          <span class="dot"></span>
+          <span id="tiktok-status-text">TikTok: Terputus</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PANEL KONEKSI TIKTOK LIVE -->
+    <section class="panel connect-panel" aria-label="Koneksi Akun TikTok LIVE">
+      <form id="connect-form" class="connect-form" autocomplete="off">
+        <div class="input-wrap">
+          <span class="input-prefix" aria-hidden="true">@</span>
+          <input
+            id="username-input"
+            name="username"
+            type="text"
+            inputmode="text"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="username_tiktok_live"
+            aria-label="Username TikTok LIVE"
+            required
+          >
+        </div>
+        <button id="btn-connect" type="submit" class="btn btn-primary">Hubungkan</button>
+        <button id="btn-disconnect" type="button" class="btn btn-danger" disabled>Putuskan</button>
+      </form>
+      <p id="connection-message" class="connection-message">
+        Masukkan username TikTok yang sedang LIVE untuk memulai.
+      </p>
+    </section>
+
+    <!-- STATISTIK REAL-TIME -->
+    <section class="stats-grid" aria-label="Statistik LIVE">
+      <div class="stat-card">
+        <span class="stat-label">Penonton</span>
+        <strong id="stat-viewers" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Komentar</span>
+        <strong id="stat-comments" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ronde</span>
+        <strong id="stat-round" class="stat-value">1</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Antrean TTS</span>
+        <strong id="stat-queue" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- ARENA GAME UTAMA -->
+    <section class="panel arena-panel" aria-label="Arena Game Interaktif">
+      <div class="team-hud">
+        <div class="team-block team-red">
+          <div class="team-meta">
+            <span class="team-name">MERAH</span>
+            <span id="red-wins" class="team-wins">0 Menang</span>
+          </div>
+          <strong id="red-score" class="team-score">0</strong>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="team-block team-blue">
+          <div class="team-meta">
+            <span class="team-name">BIRU</span>
+            <span id="blue-wins" class="team-wins">0 Menang</span>
+          </div>
+          <strong id="blue-score" class="team-score">0</strong>
+        </div>
+      </div>
+
+      <div class="tug-track" aria-label="Posisi Tarik Tambang">
+        <div id="tug-red-fill" class="tug-fill tug-red-fill" style="width: 50%;"></div>
+        <div id="tug-marker" class="tug-marker" style="left: 50%;"></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" aria-label="Layar Arena Game"></canvas>
+        <div id="winner-banner" class="winner-banner hidden" role="status" aria-live="assertive">
+          <span class="winner-kicker">PEMENANG RONDE</span>
+          <strong id="winner-title">TIM MERAH</strong>
+          <span id="winner-subtitle" class="winner-sub">Ronde baru segera dimulai...</span>
+        </div>
+      </div>
+
+      <div class="command-strip">
+        <span class="cmd-chip cmd-red"><strong>merah / api / 1</strong> → Serang Merah</span>
+        <span class="cmd-chip cmd-blue"><strong>biru / es / 2</strong> → Serang Biru</span>
+        <span class="cmd-chip cmd-boom"><strong>bom / serang</strong> → Ledakan</span>
+        <span class="cmd-chip cmd-boost"><strong>gas / lompat</strong> → Energi</span>
+      </div>
+
+      <div class="arena-actions">
+        <span id="last-action-text" class="last-action">Menunggu komentar TikTok LIVE...</span>
+        <button id="btn-reset-game" type="button" class="btn btn-ghost btn-sm">Reset Skor</button>
+      </div>
+    </section>
+
+    <!-- KONTROL TEXT-TO-SPEECH (INDONESIA) -->
+    <section class="panel tts-panel" aria-label="Kontrol Suara Text-to-Speech">
+      <div class="panel-header">
+        <h2>Suara TTS Indonesia</h2>
+        <span id="tts-status-badge" class="tts-badge tts-idle">Siap</span>
+      </div>
+      <div class="tts-controls">
+        <button id="btn-tts-toggle" type="button" class="btn btn-success btn-sm" aria-pressed="true">
+          TTS: Aktif
+        </button>
+        <button id="btn-tts-unlock" type="button" class="btn btn-secondary btn-sm">
+          Aktifkan Audio
+        </button>
+        <button id="btn-tts-mode" type="button" class="btn btn-ghost btn-sm">
+          Mode: Semua Komentar
+        </button>
+        <button id="btn-tts-skip" type="button" class="btn btn-ghost btn-sm">
+          Lewati
+        </button>
+        <button id="btn-tts-clear" type="button" class="btn btn-ghost btn-sm">
+          Hapus Antrean
+        </button>
+      </div>
+      <p id="tts-now-playing" class="tts-now-playing">
+        Antrean suara kosong.
+      </p>
+    </section>
+
+    <!-- KOMENTAR LIVE REAL-TIME -->
+    <section class="panel feed-panel" aria-label="Komentar LIVE Real-Time">
+      <div class="panel-header">
+        <h2>Komentar LIVE</h2>
+        <button id="btn-clear-feed" type="button" class="btn btn-ghost btn-sm">Bersihkan</button>
+      </div>
+      <div id="comment-feed" class="comment-feed" role="log" aria-live="polite" aria-relevant="additions">
+        <div id="feed-empty" class="feed-empty">
+          Belum ada komentar LIVE masuk. Hubungkan ke akun yang sedang siaran untuk melihat komentar real-time.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
